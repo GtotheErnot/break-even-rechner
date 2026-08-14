@@ -106,7 +106,7 @@
 
   .layout {
     display: grid;
-    grid-template-columns: 400px 1fr;
+    grid-template-columns: minmax(320px, 400px) minmax(0, 1fr);
     gap: 32px;
     align-items: start;
   }
@@ -191,7 +191,7 @@
   }
 
   /* &#x2500;&#x2500; Main &#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500; */
-  main { display: flex; flex-direction: column; gap: 32px; }
+  main { display: flex; flex-direction: column; gap: 32px; min-width: 0; }
 
   .card {
     background: var(--white);
@@ -201,10 +201,11 @@
     display: flex;
     flex-direction: column;
     gap: 20px;
+    min-width: 0;
   }
   .card--stat { padding: 24px; gap: 12px; }
 
-  .stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .stat-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
   .stat-pair { display: flex; flex-wrap: wrap; gap: 20px 32px; }
   .stat-pair > div { min-width: 0; }
   .stat-num {
@@ -225,7 +226,7 @@
     flex-direction: column;
     gap: 28px;
   }
-  .hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+  .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; }
   .hero-item { display: flex; flex-direction: column; gap: 8px; }
   .hero-num {
     font-family: var(--font-display);
@@ -304,13 +305,13 @@
     color: var(--white);
   }
 
-  .slider-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+  .slider-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; }
 
   /* &#x2500;&#x2500; Bars &#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500; */
   .bars { display: flex; flex-direction: column; gap: 14px; }
   .bar-row {
     display: grid;
-    grid-template-columns: 170px 1fr 130px;
+    grid-template-columns: 150px minmax(0, 1fr) 130px;
     gap: 16px;
     align-items: center;
   }
@@ -416,7 +417,7 @@
     * { transition: none !important; }
   }
 
-  @media (max-width: 1080px) {
+  @media (max-width: 1160px) {
     .page { padding: 56px 40px 72px; }
     .layout { grid-template-columns: 1fr; }
     .panel { position: static; }
