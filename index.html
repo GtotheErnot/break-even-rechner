@@ -559,7 +559,7 @@
           <input type="checkbox" id="plat" checked />
           Plattform-Effekt aktivieren
         </label>
-        <p class="note">Multiple der eigenen Praxen wird nach Gesamtgr&#xF6;&#xDF;e gestuft: bis 4 Standorte 4x &#xB7; 5&#x2013;15: 7x &#xB7; 16&#x2013;49: 9x &#xB7; ab 50: 11x. Wirksam: <strong id="effMultD"></strong></p>
+        <p class="note">Multiple der eigenen Praxen wird nach Gesamtgr&#xF6;&#xDF;e gestuft: <span id="tierScaleD"></span>. Wirksam: <strong id="effMultD"></strong></p>
       </div>
       <p class="disclaimer">Alle Zahlen modellhaft; Multiples und Royalty sind Annahmen.</p>
       </div>
@@ -619,23 +619,23 @@
         <div class="takeaways" id="takeaways" hidden>
           <div class="takeaway">
             <div class="takeaway-n">01</div>
-            <p><strong>Cash-Sicht:</strong> 1 eigene Praxis erwirtschaftet das laufende EBITDA von ~4,5 Franchise-Standorten. Kurzfristig ist Eigen-Growth unschlagbar.</p>
+            <p><strong>Cash-Sicht:</strong> 1 eigene Praxis erwirtschaftet das laufende EBITDA von <span id="tkBeEbit"></span> Franchise-Standorten. Kurzfristig ist Eigen-Growth unschlagbar.</p>
           </div>
           <div class="takeaway">
             <div class="takeaway-n">02</div>
-            <p><strong>Wert-Sicht:</strong> Schon ~2,8 Franchise-Standorte erreichen den EV einer eigenen Praxis &#x2014; das h&#xF6;here Multiple holt fast die H&#xE4;lfte des EBITDA-R&#xFC;ckstands auf.</p>
+            <p><strong>Wert-Sicht:</strong> Schon <span id="tkBeVal"></span> Franchise-Standorte erreichen den EV einer eigenen Praxis &#x2014; das h&#xF6;here Multiple holt <span id="tkGap"></span> des EBITDA-R&#xFC;ckstands auf.</p>
           </div>
           <div class="takeaway">
             <div class="takeaway-n">03</div>
-            <p><strong>Die eigentliche Variable ist Geschwindigkeit:</strong> &#xDC;ber ~3 Franchise-Abschl&#xFC;sse pro eigenem Standort und Jahr gewinnt Franchise beim Unternehmenswert &#x2014; darunter bleiben eigene Praxen &#xFC;berlegen.</p>
+            <p><strong>Die eigentliche Variable ist Geschwindigkeit:</strong> &#xDC;ber <span id="tkBeVal2"></span> Franchise-Abschl&#xFC;sse pro eigenem Standort und Jahr gewinnt Franchise beim Unternehmenswert &#x2014; darunter bleiben eigene Praxen &#xFC;berlegen.</p>
           </div>
           <div class="takeaway">
             <div class="takeaway-n">04</div>
-            <p><strong>Gr&#xF6;&#xDF;e schafft selbst Wert:</strong> Der Multiple-Sprung von 7x auf 9&#x2013;11x (ab ~16 bzw. ~50 Standorten) bringt oft mehr EV-Zuwachs als das zus&#xE4;tzliche EBITDA &#x2014; das Argument f&#xFC;r das 100-Standorte-Ziel.</p>
+            <p><strong>Gr&#xF6;&#xDF;e schafft selbst Wert:</strong> Der Multiple-Sprung von <span id="tkTierMid"></span> auf <span id="tkTierTop"></span> (ab <span id="tkTierT1"></span> bzw. <span id="tkTierT2"></span> Standorten) bringt oft mehr EV-Zuwachs als das zus&#xE4;tzliche EBITDA &#x2014; das Argument f&#xFC;r das 100-Standorte-Ziel.</p>
           </div>
           <div class="takeaway">
             <div class="takeaway-n">05</div>
-            <p><strong>Kapital ist das Gegenargument:</strong> 25 eigene Standorte kosten ~7&#x2013;9 Mio. &#x20AC; Capex, 100 Franchise fast nichts. Franchise ist der einzige Weg zu 100 Standorten ohne gro&#xDF;en Eigenkapitalbedarf.</p>
+            <p><strong>Kapital ist das Gegenargument:</strong> <span id="tkCapexN"></span> eigene Standorte kosten <span id="tkCapexTot"></span> Capex, <span id="tkFrN"></span> Franchise fast nichts. Franchise ist der einzige Weg zu 100 Standorten ohne gro&#xDF;en Eigenkapitalbedarf.</p>
           </div>
         </div>
       </section>
@@ -782,7 +782,29 @@
     plat: true, rateOwn: 2, rateFr: 12
   };
 
-  function tier(n) { return n <= 4 ? 4 : n <= 15 ? 7 : n <= 49 ? 9 : 11; }
+  // Plattform-Stufung: eine Quelle fuer tier(), den Panel-Hinweis und Takeaway 04
+  var TIERS = [
+    { upTo: 4,    m: 4 },
+    { upTo: 15,   m: 7 },
+    { upTo: 49,   m: 9 },
+    { upTo: null, m: 11 }
+  ];
+
+  function tier(n) {
+    for (var i = 0; i < TIERS.length; i++) {
+      if (TIERS[i].upTo === null || n <= TIERS[i].upTo) return TIERS[i].m;
+    }
+    return TIERS[TIERS.length - 1].m;
+  }
+
+  function tierScale() {
+    return TIERS.map(function (t, i) {
+      var from = i === 0 ? 1 : TIERS[i - 1].upTo + 1;
+      if (i === 0) return "bis " + t.upTo + " Standorte " + num(t.m) + "x";
+      if (t.upTo === null) return "ab " + from + ": " + num(t.m) + "x";
+      return from + "\u2013" + t.upTo + ": " + num(t.m) + "x";
+    }).join(" \u00b7 ");
+  }
 
   function fmtEur(v) {
     if (Math.abs(v) >= 1e6) return (v / 1e6).toLocaleString("de-DE", { maximumFractionDigits: 2 }) + " Mio. \u20ac";
@@ -993,10 +1015,33 @@
     setText("multOwnD", num(effMult) + "x");
     setText("multFrD", num(s.multFr) + "x");
 
+    var beEbit = ebitFr > 0 ? fmt1(ebitOwn / ebitFr) : "\u2013";
     var beVal = valFr > 0 ? fmt1(valOwn / valFr) : "\u2013";
-    setText("beEbitD", ebitFr > 0 ? fmt1(ebitOwn / ebitFr) : "\u2013");
+    setText("beEbitD", beEbit);
     setText("beValD", beVal);
     setText("beValD2", beVal);
+
+    // Key Takeaways aus demselben Modell speisen
+    setText("tkBeEbit", beEbit);
+    setText("tkBeVal", beVal);
+    setText("tkBeVal2", beVal);
+
+    // Anteil des EBITDA-Rueckstands, den das hoehere Franchise-Multiple aufholt
+    var rEbit = ebitFr > 0 ? ebitOwn / ebitFr : 0;
+    var rVal = valFr > 0 ? valOwn / valFr : 0;
+    setText("tkGap", (rEbit > 1 && rVal > 0)
+      ? Math.round((rEbit - rVal) / (rEbit - 1) * 100) + " %"
+      : "\u2013");
+
+    setText("tierScaleD", tierScale());
+    setText("tkTierMid", num(TIERS[1].m) + "x");
+    setText("tkTierTop", num(TIERS[2].m) + "\u2013" + num(TIERS[3].m) + "x");
+    setText("tkTierT1", String(TIERS[1].upTo + 1));
+    setText("tkTierT2", String(TIERS[2].upTo + 1));
+
+    setText("tkCapexN", num(PRESETS[0].nOwn));
+    setText("tkCapexTot", fmtEur(PRESETS[0].nOwn * s.capex));
+    setText("tkFrN", num(PRESETS[1].nFr));
 
     setText("nOwnD", num(s.nOwn));
     setText("nFrD", num(s.nFr));
