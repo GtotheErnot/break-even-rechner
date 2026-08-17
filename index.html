@@ -123,6 +123,26 @@
     position: sticky;
     top: 24px;
   }
+  .panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+  .panel-toggle {
+    display: none;
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--orange);
+    background: none;
+    border: none;
+    padding: 8px 0 8px 12px;
+    margin: -8px 0;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .panel-body { display: flex; flex-direction: column; gap: 28px; }
   .field-group { display: flex; flex-direction: column; gap: 16px; }
   .group-title {
     border-bottom: 1px solid var(--stone-400);
@@ -424,19 +444,95 @@
   }
 
   @media (max-width: 720px) {
-    .page { padding: 40px 20px 56px; gap: 36px; }
-    h1 { font-size: 32px; }
+    html { -webkit-text-size-adjust: 100%; }
+
+    .page { padding: 32px 16px 48px; gap: 28px; }
+    h1 { font-size: 30px; line-height: 1.08; }
     .lede { font-size: 16px; }
-    .panel { padding: 24px; border-radius: 12px; }
-    .card { padding: 24px 20px; }
-    .stat-row { grid-template-columns: 1fr; }
-    .hero { padding: 28px 24px; border-radius: 12px; }
-    .hero-grid { grid-template-columns: 1fr; gap: 28px; }
-    .hero-num { font-size: 48px; }
+    .layout { gap: 24px; }
+    main { gap: 24px; }
+
+    /* Annahmen: auf dem Telefon eingeklappt, damit die Ergebnisse zuerst kommen */
+    .panel { padding: 20px; border-radius: 14px; gap: 20px; }
+    .panel-toggle { display: block; }
+    .panel[data-collapsed="true"] .panel-body { display: none; }
+    .panel-body { gap: 24px; }
+
+    .card { padding: 22px 18px; gap: 18px; border-radius: 10px; }
+    .stat-row { grid-template-columns: 1fr; gap: 12px; }
+    .card--stat { padding: 18px; }
+    .stat-pair { gap: 16px 28px; }
+
+    .hero { padding: 26px 20px; border-radius: 14px; gap: 22px; }
+    .hero-grid { grid-template-columns: 1fr; gap: 24px; }
+    .hero-num { font-size: 52px; }
+    .hero-cap { font-size: 14.5px; }
+    .hero-foot { font-size: 14px; padding-top: 18px; }
+
     .slider-pair { grid-template-columns: 1fr; gap: 20px; }
-    .bar-row { grid-template-columns: 1fr; gap: 6px; }
-    .bar-num { text-align: left; }
-    .total-row { flex-direction: column; gap: 2px; }
+    input[type=range] { height: 30px; }
+
+    /* Presets: volle Breite, sichere Touch-Ziele */
+    .presets { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    .preset { padding: 13px 18px; text-align: center; }
+
+    /* Balken: Label und Wert in einer Zeile, Balken darunter */
+    .bar-row {
+      grid-template-columns: 1fr auto;
+      grid-template-areas: "label value" "bar bar";
+      gap: 6px 12px;
+    }
+    .bar-label { grid-area: label; }
+    .bar-track { grid-area: bar; height: 18px; }
+    .bar-num { grid-area: value; text-align: right; }
+    .bar-pct { display: inline; margin-left: 8px; }
+
+    .verdict { padding: 18px; }
+    .total-row { flex-direction: column; align-items: flex-start; gap: 2px; }
+    .total-big { font-size: 22px; }
+
+    /* Tabellen werden zu Karten - kein seitliches Scrollen auf dem Telefon */
+    .table-wrap { border: none; border-radius: 0; overflow-x: visible; }
+    .table { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+    .thead { display: none; }
+    .trow {
+      display: block;
+      padding: 14px 16px;
+      border: 1px solid var(--stone-400);
+      border-radius: var(--radius-sm);
+    }
+    .trow > div { padding: 0; }
+    .trow > div:first-child {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 16px;
+      color: var(--forest);
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--stone-400);
+    }
+    .trow > div[data-label] {
+      display: grid;
+      grid-template-columns: 104px minmax(0, 1fr);
+      gap: 4px 12px;
+      align-items: baseline;
+      padding: 5px 0;
+    }
+    .trow > div[data-label]::before {
+      content: attr(data-label);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-500);
+    }
+    .c-note { font-size: 13.5px; }
+  }
+
+  @media (max-width: 380px) {
+    h1 { font-size: 27px; }
+    .hero-num { font-size: 46px; }
+    .trow > div[data-label] { grid-template-columns: 1fr; gap: 2px; }
   }
 </style>
 </head>
@@ -451,8 +547,12 @@
 
   <div class="layout">
 
-    <aside class="panel">
-      <h2>Annahmen<span class="dot">.</span></h2>
+    <aside class="panel" id="panel" data-collapsed="true">
+      <div class="panel-head">
+        <h2>Annahmen<span class="dot">.</span></h2>
+        <button type="button" class="panel-toggle" id="panelToggle" aria-expanded="false" aria-controls="panelBody">Anpassen</button>
+      </div>
+      <div class="panel-body" id="panelBody">
       <div id="fieldGroups"></div>
       <div class="switch">
         <label>
@@ -462,6 +562,7 @@
         <p class="note">Multiple der eigenen Praxen wird nach Gesamtgr&#xF6;&#xDF;e gestuft: bis 4 Standorte 4x &#xB7; 5&#x2013;15: 7x &#xB7; 16&#x2013;49: 9x &#xB7; ab 50: 11x. Wirksam: <strong id="effMultD"></strong></p>
       </div>
       <p class="disclaimer">Alle Zahlen modellhaft; Multiples und Royalty sind Annahmen.</p>
+      </div>
     </aside>
 
     <main>
@@ -637,13 +738,13 @@
             <div class="trow thead cols-bench">
               <div>Segment</div><div>EV/EBITDA</div><div>Quelle / Anmerkung</div>
             </div>
-            <div class="trow cols-bench"><div class="c-name">Einzelne Physio-Praxis</div><div class="c-accent">~3&#x2013;6x</div><div class="c-note">Peak Business Valuation (US, PT); kleine DE-Praxen eher am unteren Rand</div></div>
-            <div class="trow cols-bench"><div class="c-name">KMU Gesundheitswesen (DE)</div><div class="c-accent">~5&#x2013;8,5x</div><div class="c-note">DUB KMU-Multiples, Q2/2026; kleine Praxen deutlich darunter</div></div>
-            <div class="trow cols-bench"><div class="c-name">Verkauf an MVZ-/Ketten-Investoren (DE)</div><div class="c-accent">~5&#x2013;8x</div><div class="c-note">Praxis Investor; abh&#xE4;ngig von Team und Inhaberabh&#xE4;ngigkeit</div></div>
-            <div class="trow cols-bench"><div class="c-name">Healthcare-Services-Plattform (PE)</div><div class="c-accent">~11&#x2013;15x</div><div class="c-note">FOCUS Bankers: Median ~11,5x 2025; PCE: Median 13,5x &#xFC;ber 963 Deals</div></div>
-            <div class="trow cols-bench"><div class="c-name">Plattform-Premium ab ~5 Mio. &#x20AC; EBITDA</div><div class="c-accent">+2&#x2013;4x</div><div class="c-note">FOCUS Bankers: Aufschlag gro&#xDF;er Plattformen gg&#xFC;. Add-ons</div></div>
-            <div class="trow cols-bench"><div class="c-name">Tech-enabled Healthcare (EU, profitabel)</div><div class="c-accent">10&#x2013;14x</div><div class="c-note">Nelson Advisors, 2025</div></div>
-            <div class="trow cols-bench"><div class="c-name">Franchisegeber (jung / klein)</div><div class="c-accent">~4&#x2013;6x</div><div class="c-note">CT Acquisitions 2026; etablierte Systeme mit stabilen Royalties deutlich h&#xF6;her</div></div>
+            <div class="trow cols-bench"><div class="c-name">Einzelne Physio-Praxis</div><div class="c-accent" data-label="EV/EBITDA">~3&#x2013;6x</div><div class="c-note" data-label="Quelle">Peak Business Valuation (US, PT); kleine DE-Praxen eher am unteren Rand</div></div>
+            <div class="trow cols-bench"><div class="c-name">KMU Gesundheitswesen (DE)</div><div class="c-accent" data-label="EV/EBITDA">~5&#x2013;8,5x</div><div class="c-note" data-label="Quelle">DUB KMU-Multiples, Q2/2026; kleine Praxen deutlich darunter</div></div>
+            <div class="trow cols-bench"><div class="c-name">Verkauf an MVZ-/Ketten-Investoren (DE)</div><div class="c-accent" data-label="EV/EBITDA">~5&#x2013;8x</div><div class="c-note" data-label="Quelle">Praxis Investor; abh&#xE4;ngig von Team und Inhaberabh&#xE4;ngigkeit</div></div>
+            <div class="trow cols-bench"><div class="c-name">Healthcare-Services-Plattform (PE)</div><div class="c-accent" data-label="EV/EBITDA">~11&#x2013;15x</div><div class="c-note" data-label="Quelle">FOCUS Bankers: Median ~11,5x 2025; PCE: Median 13,5x &#xFC;ber 963 Deals</div></div>
+            <div class="trow cols-bench"><div class="c-name">Plattform-Premium ab ~5 Mio. &#x20AC; EBITDA</div><div class="c-accent" data-label="EV/EBITDA">+2&#x2013;4x</div><div class="c-note" data-label="Quelle">FOCUS Bankers: Aufschlag gro&#xDF;er Plattformen gg&#xFC;. Add-ons</div></div>
+            <div class="trow cols-bench"><div class="c-name">Tech-enabled Healthcare (EU, profitabel)</div><div class="c-accent" data-label="EV/EBITDA">10&#x2013;14x</div><div class="c-note" data-label="Quelle">Nelson Advisors, 2025</div></div>
+            <div class="trow cols-bench"><div class="c-name">Franchisegeber (jung / klein)</div><div class="c-accent" data-label="EV/EBITDA">~4&#x2013;6x</div><div class="c-note" data-label="Quelle">CT Acquisitions 2026; etablierte Systeme mit stabilen Royalties deutlich h&#xF6;her</div></div>
           </div>
         </div>
         <p class="caption">Einordnung: Die Plattform-Stufung im Rechner (4x &#x2192; 7x &#x2192; 9x &#x2192; 11x) deckt sich mit diesen Spannen. 10&#x2013;12x f&#xFC;r den Systemgeber setzen ein bewiesenes, tech-enabled Franchise-System mit stabilen Royalties voraus &#x2014; ein junges System liegt eher bei 6&#x2013;8x.</p>
@@ -657,12 +758,12 @@
             <div class="trow thead cols-check">
               <div>Frage</div><div>Soll-Wert</div><div class="c-alert">Deal-Killer</div>
             </div>
-            <div class="trow cols-check"><div class="c-name">Selbstzahler-/Privatanteil</div><div class="c-muted">&gt;30 % und steigend</div><div class="c-alert">&lt;15 %</div></div>
-            <div class="trow cols-check"><div class="c-name">Same-Store-Wachstum</div><div class="c-muted">Bestand w&#xE4;chst ohne neue Standorte</div><div class="c-alert">Wachstum nur &#xFC;ber Standortzahl</div></div>
-            <div class="trow cols-check"><div class="c-name">Reife EBITDA-Marge</div><div class="c-muted">18&#x2013;25 %</div><div class="c-alert">&lt;12 %</div></div>
-            <div class="trow cols-check"><div class="c-name">Recruiting &amp; Fluktuation</div><div class="c-muted">Dokumentierter, reproduzierbarer Prozess</div><div class="c-alert">Personal ist der Flaschenhals</div></div>
-            <div class="trow cols-check"><div class="c-name">Ramp-up je Standort</div><div class="c-muted">12&#x2013;18 Monate bis Break-even</div><div class="c-alert">Deutlich l&#xE4;nger, kein Muster</div></div>
-            <div class="trow cols-check"><div class="c-name">Key-Man-Risiko</div><div class="c-muted">Gruppe l&#xE4;uft ohne den Gr&#xFC;nder</div><div class="c-alert">Alles h&#xE4;ngt am Gr&#xFC;nder</div></div>
+            <div class="trow cols-check"><div class="c-name">Selbstzahler-/Privatanteil</div><div class="c-muted" data-label="Soll-Wert">&gt;30 % und steigend</div><div class="c-alert" data-label="Deal-Killer">&lt;15 %</div></div>
+            <div class="trow cols-check"><div class="c-name">Same-Store-Wachstum</div><div class="c-muted" data-label="Soll-Wert">Bestand w&#xE4;chst ohne neue Standorte</div><div class="c-alert" data-label="Deal-Killer">Wachstum nur &#xFC;ber Standortzahl</div></div>
+            <div class="trow cols-check"><div class="c-name">Reife EBITDA-Marge</div><div class="c-muted" data-label="Soll-Wert">18&#x2013;25 %</div><div class="c-alert" data-label="Deal-Killer">&lt;12 %</div></div>
+            <div class="trow cols-check"><div class="c-name">Recruiting &amp; Fluktuation</div><div class="c-muted" data-label="Soll-Wert">Dokumentierter, reproduzierbarer Prozess</div><div class="c-alert" data-label="Deal-Killer">Personal ist der Flaschenhals</div></div>
+            <div class="trow cols-check"><div class="c-name">Ramp-up je Standort</div><div class="c-muted" data-label="Soll-Wert">12&#x2013;18 Monate bis Break-even</div><div class="c-alert" data-label="Deal-Killer">Deutlich l&#xE4;nger, kein Muster</div></div>
+            <div class="trow cols-check"><div class="c-name">Key-Man-Risiko</div><div class="c-muted" data-label="Soll-Wert">Gruppe l&#xE4;uft ohne den Gr&#xFC;nder</div><div class="c-alert" data-label="Deal-Killer">Alles h&#xE4;ngt am Gr&#xFC;nder</div></div>
           </div>
         </div>
       </section>
@@ -676,7 +777,7 @@
   "use strict";
 
   var state = {
-    umsatz: 1000000, marge: 25, royalty: 8, sysMarge: 70,
+    umsatzOwn: 1000000, umsatzFr: 750000, marge: 25, royalty: 8, sysMarge: 70,
     multOwn: 7, multFr: 11, nOwn: 4, nFr: 12, capex: 350000,
     plat: true, rateOwn: 2, rateFr: 12
   };
@@ -698,14 +799,16 @@
   // \u2500\u2500 Sidebar fields \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
   var GROUPS = [
     { title: "Eigene Praxis", fields: [
-      { name: "umsatz", label: "Umsatz je Standort", min: 300000, max: 3000000, step: 50000,
-        disp: function (s) { return fmtEur(s.umsatz); } },
+      { name: "umsatzOwn", label: "Umsatz je Standort", min: 300000, max: 3000000, step: 50000,
+        disp: function (s) { return fmtEur(s.umsatzOwn); } },
       { name: "marge", label: "EBITDA-Marge", min: 5, max: 45, step: 1,
         disp: function (s) { return s.marge + " %"; } },
       { name: "capex", label: "Aufbaukosten je Standort", min: 100000, max: 1000000, step: 25000,
         disp: function (s) { return fmtEur(s.capex); } }
     ]},
     { title: "Franchise", fields: [
+      { name: "umsatzFr", label: "Umsatz je Standort", min: 300000, max: 3000000, step: 50000,
+        disp: function (s, c) { return fmtEur(s.umsatzFr) + " (" + c.umsatzRelD + ")"; } },
       { name: "royalty", label: "Royalty vom Umsatz", min: 3, max: 15, step: 0.5,
         disp: function (s) { return num(s.royalty) + " %"; } },
       { name: "sysMarge", label: "Marge Systemgeber", min: 30, max: 90, step: 5,
@@ -820,6 +923,27 @@
     render();
   });
 
+  // Annahmen-Panel: auf dem Telefon eingeklappt, ab Tablet immer offen
+  var panel = $("panel");
+  var panelToggle = $("panelToggle");
+  var mqMobile = window.matchMedia("(max-width: 720px)");
+  var panelOpen = false;
+
+  function syncPanel() {
+    var collapsible = mqMobile.matches;
+    panel.setAttribute("data-collapsed", String(collapsible && !panelOpen));
+    panelToggle.setAttribute("aria-expanded", String(collapsible ? panelOpen : true));
+    panelToggle.textContent = panelOpen ? "Schlie\u00dfen" : "Anpassen";
+  }
+
+  panelToggle.addEventListener("click", function () {
+    panelOpen = !panelOpen;
+    syncPanel();
+  });
+
+  if (mqMobile.addEventListener) mqMobile.addEventListener("change", syncPanel);
+  syncPanel();
+
   var tkOpen = false;
   $("tkToggle").addEventListener("click", function () {
     tkOpen = !tkOpen;
@@ -831,8 +955,8 @@
   // \u2500\u2500 Render \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
   function render() {
     var s = state;
-    var ebitOwn = s.umsatz * s.marge / 100;
-    var ebitFr = s.umsatz * s.royalty / 100 * s.sysMarge / 100;
+    var ebitOwn = s.umsatzOwn * s.marge / 100;
+    var ebitFr = s.umsatzFr * s.royalty / 100 * s.sysMarge / 100;
     var effMult = s.plat ? tier(s.nOwn + s.nFr) : s.multOwn;
     var valOwn = ebitOwn * effMult;
     var valFr = ebitFr * s.multFr;
@@ -842,7 +966,12 @@
     var maxVal = Math.max(totOwnVal, totFrVal, 1), maxEbit = Math.max(totOwnEbit, totFrEbit, 1);
     var frWins = totFrVal > totOwnVal;
     var diff = Math.abs(totFrVal - totOwnVal);
-    var ctx = { effMult: effMult };
+    var ctx = {
+      effMult: effMult,
+      umsatzRelD: s.umsatzOwn > 0
+        ? Math.round(s.umsatzFr / s.umsatzOwn * 100) + " % der eigenen"
+        : "\u2013"
+    };
 
     fieldRefs.forEach(function (r) {
       r.val.textContent = r.def.disp(s, ctx);
@@ -910,17 +1039,18 @@
       var m = s.plat ? tier(own + fr) : s.multOwn;
       var cells = [
         { t: y === 0 ? "Heute" : "Jahr " + y, c: "c-muted" },
-        { t: own + " / " + fr, c: "" },
-        { t: fmtEur(own * ebitOwn + fr * ebitFr), c: "" },
-        { t: num(m) + "x", c: "c-muted" },
-        { t: fmtEur(own * ebitOwn * m + fr * ebitFr * s.multFr), c: "c-strong" },
-        { t: y === 0 ? "\u2014" : fmtEur((own - s.nOwn) * s.capex), c: "c-muted" }
+        { t: own + " / " + fr, c: "", l: "Standorte" },
+        { t: fmtEur(own * ebitOwn + fr * ebitFr), c: "", l: "EBITDA" },
+        { t: num(m) + "x", c: "c-muted", l: "Multiple eig." },
+        { t: fmtEur(own * ebitOwn * m + fr * ebitFr * s.multFr), c: "c-strong", l: "Unternehmenswert" },
+        { t: y === 0 ? "\u2014" : fmtEur((own - s.nOwn) * s.capex), c: "c-muted", l: "Capex neue eigene" }
       ];
       var row = document.createElement("div");
       row.className = "trow cols-proj";
       cells.forEach(function (c) {
         var d = document.createElement("div");
         if (c.c) d.className = c.c;
+        if (c.l) d.setAttribute("data-label", c.l);
         d.textContent = c.t;
         row.appendChild(d);
       });
