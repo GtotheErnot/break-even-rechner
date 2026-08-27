@@ -556,7 +556,7 @@
       <div id="fieldGroups"></div>
       <div class="switch">
         <label>
-          <input type="checkbox" id="plat" checked />
+          <input type="checkbox" id="plat" />
           Plattform-Effekt aktivieren
         </label>
         <p class="note">Multiple der eigenen Praxen wird nach Gesamtgr&#xF6;&#xDF;e gestuft: <span id="tierScaleD"></span>. Wirksam: <strong id="effMultD"></strong></p>
@@ -777,9 +777,9 @@
   "use strict";
 
   var state = {
-    umsatzOwn: 1000000, umsatzFr: 750000, marge: 25, royalty: 8, sysMarge: 70,
-    multOwn: 7, multFr: 11, nOwn: 4, nFr: 12, capex: 350000,
-    plat: true, rateOwn: 2, rateFr: 12
+    umsatzOwn: 1500000, umsatzFr: 1000000, marge: 25, royalty: 8, sysMarge: 75,
+    multOwn: 7, multFr: 12, nOwn: 4, nFr: 12, capex: 350000,
+    plat: false, rateOwn: 2, rateFr: 12
   };
 
   // Plattform-Stufung: eine Quelle fuer tier(), den Panel-Hinweis und Takeaway 04
